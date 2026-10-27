@@ -72,7 +72,7 @@
 
   <!-- Plantilla de tarjeta de paciente -->
   <template id="tpl-tarjeta-paciente">
-    <article class="tarjeta-paciente bg-white rounded-xl shadow-md border border-slate-200 flex flex-col h-full min-h-[70vh] overflow-hidden">
+    <article class="tarjeta-paciente bg-white rounded-xl shadow-md border border-slate-200 flex flex-col h-full min-h-[70vh] max-h-[calc(100vh-6rem)] overflow-hidden">
      <div class="tarjeta-contenido flex flex-col flex-1 min-h-0">
       <!-- Encabezado -->
       <header class="p-3 border-b border-slate-200 bg-blue-50 flex gap-2 items-start">
@@ -92,6 +92,7 @@
         <div class="no-print flex flex-col gap-1">
           <button class="btn-editar text-slate-400 hover:text-blue-700 text-sm" title="Editar paciente">✏️</button>
           <button class="btn-flotar-tarjeta text-slate-400 hover:text-emerald-600 text-sm" title="Ventana flotante">🪟</button>
+          <button class="btn-archivo-tarjeta text-slate-400 hover:text-slate-700 text-sm" title="Historial de notas archivadas">📂</button>
           <button class="btn-alta text-red-600 hover:text-red-800 hover:underline text-[11px] font-bold whitespace-nowrap" title="Dar de alta">Alta</button>
         </div>
       </header>
@@ -132,7 +133,17 @@
       <p class="titulo-nota font-bold break-words pr-10 mb-1 hidden"></p>
       <p class="texto-nota whitespace-pre-wrap break-words pr-10"></p>
       <span class="fecha-nota block text-[10px] opacity-60 mt-1"></span>
+
+      <div class="bloque-comentario hidden mt-2 pt-2 border-t border-dashed border-current">
+        <p class="texto-comentario text-xs italic opacity-80 whitespace-pre-wrap break-words hidden"></p>
+        <div class="no-print flex items-center justify-end gap-2 mt-1">
+          <button class="btn-editar-comentario text-[11px] opacity-70 hover:opacity-100" title="Editar comentario">✏️ Comentario</button>
+          <button class="btn-archivar-nota text-[11px] font-semibold bg-slate-600 hover:bg-slate-800 text-white px-2 py-0.5 rounded" title="Enviar al archivo">📦 Archivar</button>
+        </div>
+      </div>
+
       <div class="no-print absolute top-1 right-1 hidden group-hover:flex gap-1">
+        <button class="btn-realizado-nota text-xs opacity-70 hover:opacity-100" title="Marcar como realizado">⬜</button>
         <button class="btn-flotar-nota text-xs opacity-70 hover:opacity-100" title="Ventana flotante">🪟</button>
         <button class="btn-editar-nota text-xs opacity-70 hover:opacity-100" title="Editar">✏️</button>
         <button class="btn-eliminar-nota text-xs opacity-70 hover:opacity-100" title="Eliminar">🗑️</button>
@@ -142,7 +153,7 @@
 
   <!-- Plantilla de cama disponible (sin paciente) -->
   <template id="tpl-cama-vacia">
-    <article class="tarjeta-cama-vacia bg-white rounded-xl shadow-md border-2 border-dashed border-slate-300 flex flex-col items-center justify-center h-full min-h-[70vh] gap-3 text-slate-400">
+    <article class="tarjeta-cama-vacia bg-white rounded-xl shadow-md border-2 border-dashed border-slate-300 flex flex-col items-center justify-center h-full min-h-[70vh] max-h-[calc(100vh-6rem)] gap-3 text-slate-400">
       <span class="dato-cama inline-block bg-slate-200 text-slate-600 text-sm font-bold px-3 py-1 rounded-full"></span>
       <p class="font-semibold">Cama disponible</p>
       <button class="btn-ingresar no-print bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
@@ -244,6 +255,20 @@
       <div class="lista-notas-historial mt-2 space-y-1"></div>
     </article>
   </template>
+
+  <!-- Modal de notas archivadas de una cama -->
+  <div id="modal-archivo-notas" class="no-print hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="archivo-notas-titulo" class="text-lg font-bold text-slate-800">📂 Notas archivadas</h2>
+        <button id="btn-cerrar-archivo-notas" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div id="lista-archivo-notas" class="flex-1 overflow-y-auto space-y-2">
+        <!-- items insertados por JS -->
+      </div>
+      <p id="archivo-notas-vacio" class="hidden text-center text-slate-400 py-6">Sin notas archivadas.</p>
+    </div>
+  </div>
 
   <!-- Modal de configuracion: categorias/secciones de notas -->
   <div id="modal-configuracion" class="no-print hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">

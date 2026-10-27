@@ -46,6 +46,10 @@ db.exec(`
     texto TEXT NOT NULL,
     color TEXT NOT NULL DEFAULT 'azul',
     fecha_creacion TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    realizado INTEGER NOT NULL DEFAULT 0,
+    comentario TEXT,
+    archivada INTEGER NOT NULL DEFAULT 0,
+    fecha_archivado TEXT,
     FOREIGN KEY (paciente_id) REFERENCES pacientes(id) ON DELETE CASCADE
   );
 
@@ -74,6 +78,20 @@ if (!columnasPacientes.includes('rut')) {
 const columnasNotas = db.prepare("PRAGMA table_info(notas)").all().map((c) => c.name);
 if (!columnasNotas.includes('categoria_id')) {
   db.exec('ALTER TABLE notas ADD COLUMN categoria_id INTEGER REFERENCES categorias_nota(id)');
+}
+
+// Migracion: notas "realizadas" (con comentario) y archivado, para bases de datos previas.
+if (!columnasNotas.includes('realizado')) {
+  db.exec('ALTER TABLE notas ADD COLUMN realizado INTEGER NOT NULL DEFAULT 0');
+}
+if (!columnasNotas.includes('comentario')) {
+  db.exec('ALTER TABLE notas ADD COLUMN comentario TEXT');
+}
+if (!columnasNotas.includes('archivada')) {
+  db.exec('ALTER TABLE notas ADD COLUMN archivada INTEGER NOT NULL DEFAULT 0');
+}
+if (!columnasNotas.includes('fecha_archivado')) {
+  db.exec('ALTER TABLE notas ADD COLUMN fecha_archivado TEXT');
 }
 
 // Categorias de notas por defecto: dan las "secciones" fijas dentro de cada tarjeta.

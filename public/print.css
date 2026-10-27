@@ -49,6 +49,8 @@
     border-radius: 0 !important;
     min-height: 0 !important;
     height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     width: 100% !important;
     margin-bottom: 14px;
     page-break-inside: avoid;

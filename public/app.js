@@ -44,6 +44,11 @@
   const buscadorHistorialEl = document.getElementById('buscador-historial');
   const tplItemHistorial = document.getElementById('tpl-item-historial');
 
+  const modalArchivoNotasEl = document.getElementById('modal-archivo-notas');
+  const listaArchivoNotasEl = document.getElementById('lista-archivo-notas');
+  const archivoNotasVacioEl = document.getElementById('archivo-notas-vacio');
+  const archivoNotasTituloEl = document.getElementById('archivo-notas-titulo');
+
   const modalConfiguracionEl = document.getElementById('modal-configuracion');
   const listaCategoriasEl = document.getElementById('lista-categorias');
   const tplFilaCategoria = document.getElementById('tpl-fila-categoria');
@@ -367,6 +372,77 @@
       iniciarEdicionNota(el, nota);
     });
 
+    // Realizado + comentario: una nota marcada como realizada muestra un bloque
+    // mas pequeño con un comentario opcional y el boton para enviarla al archivo.
+    const bloqueComentario = el.querySelector('.bloque-comentario');
+    const textoComentarioEl = el.querySelector('.texto-comentario');
+    const btnRealizado = el.querySelector('.btn-realizado-nota');
+
+    bloqueComentario.classList.toggle('hidden', !nota.realizado);
+    btnRealizado.textContent = nota.realizado ? '✅' : '⬜';
+    btnRealizado.title = nota.realizado ? 'Marcar como pendiente' : 'Marcar como realizado';
+    if (nota.comentario) {
+      textoComentarioEl.textContent = nota.comentario;
+      textoComentarioEl.classList.remove('hidden');
+    }
+
+    btnRealizado.addEventListener('click', async () => {
+      try {
+        await peticion(`/api/notas/${nota.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ realizado: !nota.realizado }),
+        });
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    el.querySelector('.btn-editar-comentario').addEventListener('click', () => {
+      bloqueComentario.innerHTML = '';
+
+      const textarea = document.createElement('textarea');
+      textarea.className = 'w-full text-xs border border-slate-400 rounded px-1.5 py-1 bg-white resize-none';
+      textarea.rows = 2;
+      textarea.placeholder = 'Comentario (opcional)';
+      textarea.value = nota.comentario || '';
+
+      const botones = document.createElement('div');
+      botones.className = 'flex justify-end gap-2 mt-1';
+      const btnCancelar = document.createElement('button');
+      btnCancelar.type = 'button';
+      btnCancelar.textContent = 'Cancelar';
+      btnCancelar.className = 'text-[11px] text-slate-500 px-1';
+      btnCancelar.addEventListener('click', () => renderAll());
+
+      const btnGuardar = document.createElement('button');
+      btnGuardar.type = 'button';
+      btnGuardar.textContent = 'Guardar';
+      btnGuardar.className = 'text-[11px] bg-blue-700 text-white font-semibold px-2 py-0.5 rounded';
+      btnGuardar.addEventListener('click', async () => {
+        try {
+          await peticion(`/api/notas/${nota.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ comentario: textarea.value.trim() }),
+          });
+        } catch (error) {
+          alert(error.message);
+        }
+      });
+
+      botones.append(btnCancelar, btnGuardar);
+      bloqueComentario.append(textarea, botones);
+      textarea.focus();
+    });
+
+    el.querySelector('.btn-archivar-nota').addEventListener('click', async () => {
+      if (!confirm('¿Enviar esta nota al archivo? Dejara de mostrarse en la tarjeta, pero queda guardada en el historial archivado de la cama.')) return;
+      try {
+        await peticion(`/api/notas/${nota.id}/archivar`, { method: 'POST' });
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
     el.querySelector('.btn-flotar-nota').addEventListener('click', () => {
       const claseBadge = claseColor.split(' ').slice(0, 2).join(' ');
       abrirVentanaFlotante(
@@ -546,6 +622,11 @@
       );
     });
 
+    const archivadasCount = (paciente.notas || []).filter((n) => n.archivada).length;
+    const btnArchivo = el.querySelector('.btn-archivo-tarjeta');
+    btnArchivo.textContent = archivadasCount > 0 ? `📂 ${archivadasCount}` : '📂';
+    btnArchivo.addEventListener('click', () => abrirArchivoNotas(paciente));
+
     el.querySelector('.btn-alta').addEventListener('click', async () => {
       if (!confirm(`¿Dar de alta a ${paciente.nombre} (cama ${paciente.cama})? La cama quedara disponible y el paciente pasara al historial.`)) return;
       if (!confirm(`Confirma nuevamente: ¿dar de alta a ${paciente.nombre}? Esta accion no se puede deshacer desde la app.`)) return;
@@ -561,7 +642,7 @@
 
     for (const categoria of categoriasCache) {
       const notasCategoria = notas
-        .filter((n) => n.categoria_id === categoria.id)
+        .filter((n) => n.categoria_id === categoria.id && !n.archivada)
         .sort((a, b) => b.id - a.id);
 
       const seccion = document.createElement('div');
@@ -586,7 +667,9 @@
     }
 
     const idsCategorias = new Set(categoriasCache.map((c) => c.id));
-    const notasSinCategoria = notas.filter((n) => !idsCategorias.has(n.categoria_id)).sort((a, b) => b.id - a.id);
+    const notasSinCategoria = notas
+      .filter((n) => !idsCategorias.has(n.categoria_id) && !n.archivada)
+      .sort((a, b) => b.id - a.id);
     if (notasSinCategoria.length > 0) {
       const seccion = document.createElement('div');
       seccion.className = 'seccion-notas';
@@ -779,7 +862,9 @@
     p.textContent = cuerpo;
     const fecha = document.createElement('span');
     fecha.className = 'block text-[10px] opacity-60 mt-1';
-    fecha.textContent = formatearFechaHora(nota.fecha_creacion);
+    fecha.textContent = nota.archivada
+      ? `Creada: ${formatearFechaHora(nota.fecha_creacion)} · Archivada: ${formatearFechaHora(nota.fecha_archivado)}`
+      : formatearFechaHora(nota.fecha_creacion);
     div.append(etiqueta);
     if (titulo) {
       const tituloEl = document.createElement('p');
@@ -787,7 +872,20 @@
       tituloEl.textContent = titulo;
       div.append(tituloEl);
     }
-    div.append(p, fecha);
+    div.append(p);
+    if (nota.realizado) {
+      const badge = document.createElement('span');
+      badge.className = 'inline-block text-[10px] font-semibold mt-1';
+      badge.textContent = '✅ Realizado';
+      div.append(badge);
+    }
+    if (nota.comentario) {
+      const comentarioEl = document.createElement('p');
+      comentarioEl.className = 'text-[11px] italic opacity-80 whitespace-pre-wrap break-words mt-1';
+      comentarioEl.textContent = nota.comentario;
+      div.append(comentarioEl);
+    }
+    div.append(fecha);
     return div;
   }
 
@@ -852,6 +950,27 @@
       alert(error.message);
     }
   }
+
+  // ---------- Notas archivadas de una cama ----------
+
+  function abrirArchivoNotas(paciente) {
+    archivoNotasTituloEl.textContent = `📂 Notas archivadas — Cama ${paciente.cama} · ${paciente.nombre}`;
+    const archivadas = (paciente.notas || [])
+      .filter((n) => n.archivada)
+      .sort((a, b) => (b.fecha_archivado || '').localeCompare(a.fecha_archivado || ''));
+
+    listaArchivoNotasEl.innerHTML = '';
+    for (const nota of archivadas) listaArchivoNotasEl.appendChild(crearNotaHistorialDOM(nota));
+    archivoNotasVacioEl.classList.toggle('hidden', archivadas.length > 0);
+    modalArchivoNotasEl.classList.remove('hidden');
+  }
+
+  document.getElementById('btn-cerrar-archivo-notas').addEventListener('click', () => {
+    modalArchivoNotasEl.classList.add('hidden');
+  });
+  modalArchivoNotasEl.addEventListener('click', (evento) => {
+    if (evento.target === modalArchivoNotasEl) modalArchivoNotasEl.classList.add('hidden');
+  });
 
   document.getElementById('btn-historial').addEventListener('click', abrirHistorial);
   document.getElementById('btn-cerrar-historial').addEventListener('click', () => {

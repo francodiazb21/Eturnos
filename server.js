@@ -25,6 +25,7 @@ function getNotasDePaciente(pacienteId) {
   return db
     .prepare(
       `SELECT n.id, n.paciente_id, n.categoria_id, n.texto, n.fecha_creacion,
+              n.realizado, n.comentario, n.archivada, n.fecha_archivado,
               COALESCE(c.color, n.color) AS color,
               c.nombre AS categoria_nombre
        FROM notas n
@@ -400,13 +401,34 @@ fastify.put('/api/notas/:id', async (request, reply) => {
   const texto = request.body.texto ?? existente.texto;
   const categoriaId = request.body.categoria_id ?? existente.categoria_id;
   const categoria = categoriaId ? db.prepare('SELECT * FROM categorias_nota WHERE id = ?').get(categoriaId) : null;
+  const realizado = request.body.realizado ?? existente.realizado;
+  const comentario = request.body.comentario ?? existente.comentario;
 
-  db.prepare('UPDATE notas SET texto = ?, categoria_id = ?, color = ? WHERE id = ?').run(
+  db.prepare('UPDATE notas SET texto = ?, categoria_id = ?, color = ?, realizado = ?, comentario = ? WHERE id = ?').run(
     texto,
     categoria ? categoria.id : null,
     categoria ? categoria.color : existente.color,
+    realizado ? 1 : 0,
+    comentario,
     id
   );
+  const nota = getNotasDePaciente(existente.paciente_id).find((n) => n.id === id);
+  const cama = getCamaPorPacienteId(existente.paciente_id);
+  if (cama) emitirCamaActualizada(cama.id);
+  return nota;
+});
+
+// Archivar: la nota deja de mostrarse en la tarjeta pero queda guardada en el
+// historial archivado de la cama (con su comentario) para revisarla despues.
+fastify.post('/api/notas/:id/archivar', async (request, reply) => {
+  const id = Number(request.params.id);
+  const existente = db.prepare('SELECT * FROM notas WHERE id = ?').get(id);
+  if (!existente) return reply.code(404).send({ error: 'Nota no encontrada' });
+
+  db.prepare(
+    `UPDATE notas SET archivada = 1, fecha_archivado = datetime('now', 'localtime') WHERE id = ?`
+  ).run(id);
+
   const nota = getNotasDePaciente(existente.paciente_id).find((n) => n.id === id);
   const cama = getCamaPorPacienteId(existente.paciente_id);
   if (cama) emitirCamaActualizada(cama.id);

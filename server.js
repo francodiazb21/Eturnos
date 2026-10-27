@@ -448,7 +448,10 @@ function obtenerIpLocal() {
 
 async function start() {
   await fastify.ready();
-  fastify.io = new Server(fastify.server, { cors: { origin: '*' } });
+  // serveClient: false porque el cliente se sirve como archivo estatico propio
+  // (public/socket.io.min.js) - el servicio interno de socket.io falla al
+  // empaquetar la app con pkg.
+  fastify.io = new Server(fastify.server, { cors: { origin: '*' }, serveClient: false });
 
   fastify.io.on('connection', (socket) => {
     socket.on('disconnect', () => {});

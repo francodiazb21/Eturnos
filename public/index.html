@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-turno - Enfermeria</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/print.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Encabezado de impresion (solo visible al imprimir) -->
+  <div id="print-header" class="print-only">
+    <h1>Reporte de Entrega de Turno</h1>
+    <p id="print-date"></p>
+  </div>
+
+  <!-- Barra superior -->
+  <header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 py-2 flex flex-nowrap items-center gap-1.5">
+      <h1 class="text-base font-bold text-blue-800 whitespace-nowrap flex-shrink-0">🏥 E-turno</h1>
+
+      <select id="filtro-medico" title="Filtrar por medico" class="flex-shrink-0 border border-slate-300 rounded-lg px-1.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-400">
+        <option value="">Médico: todos</option>
+      </select>
+
+      <select id="filtro-enfermero" title="Filtrar por enfermero/a" class="flex-shrink-0 border border-slate-300 rounded-lg px-1.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-400">
+        <option value="">Enfermero/a: todos</option>
+      </select>
+
+      <select id="filtro-tens" title="Filtrar por TENS" class="flex-shrink-0 border border-slate-300 rounded-lg px-1.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-400">
+        <option value="">TENS: todos</option>
+      </select>
+
+      <input id="buscador" type="text" placeholder="Buscar..."
+        class="flex-shrink-0 border border-slate-300 rounded-lg px-2 py-1 text-xs w-24 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+
+      <div class="flex-1 min-w-1"></div>
+
+      <span id="conexion-estado" class="flex-shrink-0 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-500">conectando...</span>
+
+      <label title="Dejar espacio para anotar a mano al imprimir (2/5 de la hoja en blanco)" class="no-print flex-shrink-0 flex items-center gap-0.5 justify-center w-11 h-8 border border-slate-300 rounded-lg cursor-pointer text-xs has-[:checked]:bg-blue-50 has-[:checked]:border-blue-400">
+        <input type="checkbox" id="chk-espacio-notas" class="w-3.5 h-3.5 accent-blue-700" />
+        <span>✎</span>
+      </label>
+
+      <button id="btn-imprimir" title="Imprimir seleccionados" class="flex-shrink-0 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-2 py-1.5 rounded-lg transition whitespace-nowrap">
+        🖨️ (<span id="contador-seleccion">0</span>)
+      </button>
+
+      <button id="btn-historial" title="Historial" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm w-8 h-8 flex-shrink-0 rounded-lg transition">
+        📜
+      </button>
+
+      <button id="btn-configuracion" title="Configuración" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm w-8 h-8 flex-shrink-0 rounded-lg transition">
+        ⚙️
+      </button>
+
+      <button id="btn-nuevo-paciente" title="Nuevo paciente" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-2 py-1.5 rounded-lg transition whitespace-nowrap flex-shrink-0">
+        + Nuevo
+      </button>
+    </div>
+  </header>
+
+  <!-- Grid de camas -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4">
+    <div id="grid-pacientes" class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 items-stretch">
+      <!-- tarjetas de cama insertadas por JS -->
+    </div>
+    <p id="mensaje-vacio" class="hidden text-center text-slate-400 mt-16">No hay camas que coincidan con el filtro.</p>
+  </main>
+
+  <!-- Plantilla de tarjeta de paciente -->
+  <template id="tpl-tarjeta-paciente">
+    <article class="tarjeta-paciente bg-white rounded-xl shadow-md border border-slate-200 flex flex-col h-full min-h-[70vh] overflow-hidden">
+     <div class="tarjeta-contenido flex flex-col flex-1 min-h-0">
+      <!-- Encabezado -->
+      <header class="p-3 border-b border-slate-200 bg-blue-50 flex gap-2 items-start">
+        <input type="checkbox" class="chk-seleccionar no-print mt-1 w-4 h-4 accent-blue-700" />
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="dato-cama inline-block bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded-full"></span>
+            <h2 class="dato-nombre font-bold text-slate-800 text-lg truncate"></h2>
+          </div>
+          <div class="text-xs text-slate-500 mt-1 flex flex-wrap gap-x-3">
+            <span>RUT: <span class="dato-rut font-semibold text-slate-700"></span></span>
+            <span>Edad: <span class="dato-edad font-semibold text-slate-700"></span></span>
+            <span>Ingreso: <span class="dato-ingreso font-semibold text-slate-700"></span></span>
+            <span>Dias hospitalizado: <span class="dato-dias font-semibold text-blue-800"></span></span>
+          </div>
+        </div>
+        <div class="no-print flex flex-col gap-1">
+          <button class="btn-editar text-slate-400 hover:text-blue-700 text-sm" title="Editar paciente">✏️</button>
+          <button class="btn-flotar-tarjeta text-slate-400 hover:text-emerald-600 text-sm" title="Ventana flotante">🪟</button>
+          <button class="btn-alta text-red-600 hover:text-red-800 hover:underline text-[11px] font-bold whitespace-nowrap" title="Dar de alta">Alta</button>
+        </div>
+      </header>
+
+      <!-- Cuerpo: notas -->
+      <section class="flex-1 overflow-y-auto p-3 space-y-2 lista-notas bg-slate-50">
+        <!-- post-its insertados por JS -->
+      </section>
+
+      <!-- Agregar nota -->
+      <div class="form-nueva-nota no-print p-2 border-t border-slate-200 bg-white hidden">
+        <input class="input-titulo-nota w-full text-sm font-semibold border border-slate-300 rounded-lg px-2 py-1.5 mb-1 focus:outline-none focus:ring-2 focus:ring-blue-400" placeholder="Título (opcional)" />
+        <textarea class="input-texto-nota w-full text-sm border border-slate-300 rounded-lg p-2 resize-none focus:outline-none focus:ring-2 focus:ring-blue-400" rows="2" placeholder="Escribe una nota..."></textarea>
+        <div class="flex items-center justify-between mt-2 gap-2">
+          <select class="select-categoria-nota flex-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs"></select>
+          <div class="flex gap-2">
+            <button class="btn-cancelar-nota text-xs text-slate-500 px-2 py-1">Cancelar</button>
+            <button class="btn-guardar-nota text-xs bg-blue-700 text-white font-semibold px-3 py-1 rounded-lg">Guardar</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-mostrar-form-nota no-print text-sm text-blue-700 hover:bg-blue-50 border-t border-slate-200 py-2 font-semibold">+ Agregar nota</button>
+
+      <!-- Pie: equipo -->
+      <footer class="pie-equipo p-2 border-t border-slate-200 bg-slate-100 text-xs text-slate-600 grid grid-cols-3 gap-1 text-center">
+        <div><span class="block text-slate-400">Medico</span><span class="dato-medico font-semibold cursor-pointer hover:bg-white rounded px-1" title="Doble clic para editar"></span></div>
+        <div><span class="block text-slate-400">Enfermero/a</span><span class="dato-enfermero font-semibold cursor-pointer hover:bg-white rounded px-1" title="Doble clic para editar"></span></div>
+        <div><span class="block text-slate-400">TENS</span><span class="dato-tens font-semibold cursor-pointer hover:bg-white rounded px-1" title="Doble clic para editar"></span></div>
+      </footer>
+     </div>
+     <div class="tarjeta-lineas hidden"></div>
+    </article>
+  </template>
+
+  <!-- Plantilla de post-it (nota) -->
+  <template id="tpl-nota">
+    <div class="post-it rounded-lg p-2 shadow border text-sm relative group">
+      <p class="titulo-nota font-bold break-words pr-10 mb-1 hidden"></p>
+      <p class="texto-nota whitespace-pre-wrap break-words pr-10"></p>
+      <span class="fecha-nota block text-[10px] opacity-60 mt-1"></span>
+      <div class="no-print absolute top-1 right-1 hidden group-hover:flex gap-1">
+        <button class="btn-flotar-nota text-xs opacity-70 hover:opacity-100" title="Ventana flotante">🪟</button>
+        <button class="btn-editar-nota text-xs opacity-70 hover:opacity-100" title="Editar">✏️</button>
+        <button class="btn-eliminar-nota text-xs opacity-70 hover:opacity-100" title="Eliminar">🗑️</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Plantilla de cama disponible (sin paciente) -->
+  <template id="tpl-cama-vacia">
+    <article class="tarjeta-cama-vacia bg-white rounded-xl shadow-md border-2 border-dashed border-slate-300 flex flex-col items-center justify-center h-full min-h-[70vh] gap-3 text-slate-400">
+      <span class="dato-cama inline-block bg-slate-200 text-slate-600 text-sm font-bold px-3 py-1 rounded-full"></span>
+      <p class="font-semibold">Cama disponible</p>
+      <button class="btn-ingresar no-print bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+        + Ingresar paciente
+      </button>
+    </article>
+  </template>
+
+  <!-- Modal nuevo/editar paciente -->
+  <div id="modal-paciente" class="no-print hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-5">
+      <h2 id="modal-titulo" class="text-lg font-bold text-slate-800 mb-4">Nuevo paciente</h2>
+      <form id="form-paciente" class="space-y-3">
+        <input type="hidden" id="f-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-500">Cama *</label>
+            <input id="f-cama" required list="datalist-camas-disponibles" placeholder="Elige una cama libre o escribe una nueva"
+              class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+            <datalist id="datalist-camas-disponibles"></datalist>
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">Edad</label>
+            <input id="f-edad" type="number" min="0" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Nombre *</label>
+          <input id="f-nombre" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">RUT</label>
+          <input id="f-rut" placeholder="12.345.678-9" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Fecha de ingreso *</label>
+          <input id="f-fecha-ingreso" type="date" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Medico tratante</label>
+          <input id="f-medico" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-500">Enfermero/a a cargo</label>
+            <input id="f-enfermero" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">TENS a cargo</label>
+            <input id="f-tens" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancelar-modal" class="text-sm text-slate-500 px-3 py-2">Cancelar</button>
+          <button type="submit" class="text-sm bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de historial (pacientes dados de alta) -->
+  <div id="modal-historial" class="no-print hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl p-5 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-slate-800">📜 Historial de pacientes dados de alta</h2>
+        <button id="btn-cerrar-historial" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <input id="buscador-historial" type="text" placeholder="Buscar por nombre o cama..."
+        class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      <div id="lista-historial" class="flex-1 overflow-y-auto space-y-2">
+        <!-- items insertados por JS -->
+      </div>
+      <p id="historial-vacio" class="hidden text-center text-slate-400 py-6">Sin pacientes en el historial.</p>
+    </div>
+  </div>
+
+  <!-- Plantilla de item de historial -->
+  <template id="tpl-item-historial">
+    <article class="item-historial border border-slate-200 rounded-lg p-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="dato-cama inline-block bg-slate-100 text-slate-600 border border-slate-300 text-xs font-bold px-2 py-0.5 rounded-full"></span>
+        <h3 class="dato-nombre font-bold text-slate-800"></h3>
+        <span class="dato-edad text-xs text-slate-500"></span>
+        <button class="btn-reingresar ml-auto text-xs bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded-lg px-2 py-1 font-semibold whitespace-nowrap" title="Reingresar con estos datos (sin notas)">
+          ↩️ Reingresar
+        </button>
+      </div>
+      <div class="text-xs text-slate-500 mt-1 flex flex-wrap gap-x-3">
+        <span>RUT: <span class="dato-rut font-semibold text-slate-700"></span></span>
+        <span>Ingreso: <span class="dato-ingreso font-semibold text-slate-700"></span></span>
+        <span>Alta: <span class="dato-alta font-semibold text-slate-700"></span></span>
+        <span>Dias hospitalizado: <span class="dato-dias font-semibold text-blue-800"></span></span>
+      </div>
+      <div class="text-xs text-slate-500 mt-1 flex flex-wrap gap-x-3">
+        <span>Medico: <span class="dato-medico font-semibold"></span></span>
+        <span>Enfermero/a: <span class="dato-enfermero font-semibold"></span></span>
+        <span>TENS: <span class="dato-tens font-semibold"></span></span>
+      </div>
+      <div class="lista-notas-historial mt-2 space-y-1"></div>
+    </article>
+  </template>
+
+  <!-- Modal de configuracion: categorias/secciones de notas -->
+  <div id="modal-configuracion" class="no-print hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 max-h-[85vh] flex flex-col overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-slate-800">⚙️ Configuración</h2>
+        <button id="btn-cerrar-configuracion" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Licencia -->
+      <section class="mb-5 p-3 border border-slate-200 rounded-lg bg-slate-50">
+        <h3 class="text-sm font-bold text-slate-700 mb-2">🔑 Licencia</h3>
+        <p class="text-xs text-slate-600 mb-3">
+          Estado: <span id="config-licencia-estado" class="font-semibold">—</span>
+        </p>
+        <form id="form-renovar-licencia-config" class="flex gap-2">
+          <input id="f-clave-renovacion-config" placeholder="XXXX-XXXX-XXXX-XXXX"
+            class="flex-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center uppercase tracking-wider" />
+          <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">
+            Renovar
+          </button>
+        </form>
+        <p id="config-error-renovacion" class="hidden text-xs text-red-600 mt-1"></p>
+        <p id="config-exito-renovacion" class="hidden text-xs text-emerald-700 mt-1"></p>
+      </section>
+
+      <!-- Camas -->
+      <section class="mb-5">
+        <h3 class="text-sm font-bold text-slate-700 mb-1">🛏️ Camas</h3>
+        <p class="text-xs text-slate-500 mb-2">
+          Agrega, renombra o elimina camas. Las camas ocupadas no se pueden eliminar.
+        </p>
+        <div id="lista-camas-config" class="max-h-48 overflow-y-auto space-y-1 mb-2">
+          <!-- filas insertadas por JS -->
+        </div>
+        <form id="form-agregar-cama" class="flex gap-2">
+          <input id="f-nombre-cama" placeholder="Nombre o número (ej: 107-A)" required
+            class="flex-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />
+          <input id="f-cantidad-cama" type="number" min="1" max="50" value="1" title="Cantidad a crear"
+            class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />
+          <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">
+            + Agregar
+          </button>
+        </form>
+        <p id="config-error-cama" class="hidden text-xs text-red-600 mt-1"></p>
+      </section>
+
+      <!-- Secciones de notas -->
+      <section>
+        <h3 class="text-sm font-bold text-slate-700 mb-1">📝 Secciones de notas</h3>
+        <p class="text-xs text-slate-500 mb-3">
+          Define las secciones fijas que aparecen en cada tarjeta (ej: Evolución, Pendientes) y su color.
+        </p>
+        <div id="lista-categorias" class="max-h-56 overflow-y-auto space-y-2">
+          <!-- filas insertadas por JS -->
+        </div>
+        <button id="btn-agregar-categoria" class="mt-3 text-sm text-blue-700 hover:bg-blue-50 border border-blue-200 rounded-lg py-2 font-semibold">
+          + Agregar sección
+        </button>
+      </section>
+    </div>
+  </div>
+
+  <!-- Plantilla de fila de cama (Configuracion) -->
+  <template id="tpl-fila-cama-config">
+    <div class="fila-cama-config flex items-center gap-2 border border-slate-200 rounded-lg p-1.5">
+      <input class="input-nombre-cama flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs" />
+      <span class="badge-estado-cama text-[10px] px-1.5 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap"></span>
+      <button class="btn-eliminar-cama text-slate-400 hover:text-red-600 text-sm flex-shrink-0" title="Eliminar cama">🗑️</button>
+    </div>
+  </template>
+
+  <!-- Plantilla de fila de categoria -->
+  <template id="tpl-fila-categoria">
+    <div class="fila-categoria flex items-center gap-2 border border-slate-200 rounded-lg p-2">
+      <div class="flex flex-col">
+        <button class="btn-mover-arriba text-slate-400 hover:text-slate-700 text-xs leading-none" title="Subir">▲</button>
+        <button class="btn-mover-abajo text-slate-400 hover:text-slate-700 text-xs leading-none" title="Bajar">▼</button>
+      </div>
+      <input class="input-nombre-categoria flex-1 border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+      <select class="select-color-categoria border border-slate-300 rounded-lg px-2 py-1.5 text-sm">
+        <option value="azul">Azul</option>
+        <option value="rojo">Rojo</option>
+        <option value="amarillo">Amarillo</option>
+        <option value="verde">Verde</option>
+      </select>
+      <button class="btn-eliminar-categoria text-slate-400 hover:text-red-600 text-sm" title="Eliminar sección">🗑️</button>
+    </div>
+  </template>
+
+  <!-- Overlay de licencia vencida / renovacion -->
+  <div id="overlay-licencia" class="no-print hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-sm p-6 text-center">
+      <p class="text-3xl mb-2">🔒</p>
+      <h2 class="text-lg font-bold text-slate-800 mb-1">Clave de prueba vencida</h2>
+      <p class="text-sm text-slate-500 mb-4">
+        Tu clave expiro. Ingresa una clave nueva para seguir usando el sistema.
+      </p>
+      <form id="form-renovar-licencia" class="space-y-2">
+        <input id="f-clave-renovacion" required placeholder="XXXX-XXXX-XXXX-XXXX"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-center uppercase tracking-wider" />
+        <p id="error-renovacion" class="hidden text-xs text-red-600"></p>
+        <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg text-sm">
+          Renovar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

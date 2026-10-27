@@ -1,0 +1,123 @@
+/* Estilos exclusivos de impresion. Tailwind (styles.css) cubre la pantalla. */
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  /* Impresion en blanco y negro: sin colores de fondo/borde, solo texto y etiquetas. */
+  * {
+    background-color: transparent !important;
+    color: #000 !important;
+    border-color: #000 !important;
+    box-shadow: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #000;
+    padding-bottom: 8px;
+  }
+
+  .print-only h1 {
+    font-size: 18pt;
+    font-weight: bold;
+  }
+
+  .print-only p {
+    font-size: 10pt;
+    color: #444;
+  }
+
+  #grid-pacientes {
+    display: block !important;
+  }
+
+  .tarjeta-paciente {
+    display: none;
+    box-shadow: none !important;
+    border: 1px solid #000 !important;
+    border-radius: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    width: 100% !important;
+    margin-bottom: 14px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .dato-cama {
+    border-radius: 0 !important;
+    border: 1px solid #000 !important;
+  }
+
+  /* Solo se muestran las tarjetas marcadas para impresion por app.js */
+  .tarjeta-paciente.a-imprimir {
+    display: block !important;
+  }
+
+  .tarjeta-cama-vacia {
+    display: none !important;
+  }
+
+  .lista-notas {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .post-it {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin-bottom: 6px;
+  }
+
+  .titulo-nota {
+    margin-bottom: 2px;
+  }
+
+  .seccion-notas {
+    margin-bottom: 8px;
+  }
+
+  .seccion-notas h4 {
+    border-bottom: 1px solid #000;
+    padding-bottom: 2px;
+  }
+
+  /* Modo "Dejar espacio para anotar": 3/5 de contenido + 2/5 de lineas en blanco. */
+  .tarjeta-lineas {
+    display: none;
+  }
+
+  body.imprimir-con-lineas .tarjeta-paciente.a-imprimir {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  body.imprimir-con-lineas .tarjeta-contenido {
+    width: 60%;
+    flex: 0 0 60%;
+  }
+
+  body.imprimir-con-lineas .tarjeta-lineas {
+    display: block !important;
+    width: 40%;
+    flex: 0 0 40%;
+    border-left: 1px solid #000;
+    background-image: repeating-linear-gradient(to bottom, transparent, transparent 23px, #000 23px, #000 24px);
+    background-position: 0 8px;
+  }
+}

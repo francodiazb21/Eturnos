@@ -8,6 +8,7 @@ const { SECRETO_LICENCIA } = require('./config');
 const { validarClave } = require('./licencia-util');
 const { iniciarBandeja } = require('./tray');
 const { rutaExterna } = require('./ruta-base');
+const { hacerBackup, iniciarBackupsAutomaticos } = require('./backup');
 
 const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0';
@@ -491,14 +492,36 @@ async function start() {
   console.log(' Icono en la bandeja del sistema: clic derecho para abrir o cerrar el servidor.');
   console.log('========================================');
 
+  iniciarBackupsAutomaticos(db);
+
+  let cerrando = false;
+  async function cerrarServidor() {
+    if (cerrando) return;
+    cerrando = true;
+    try {
+      await hacerBackup(db);
+    } catch (error) {
+      console.error('No se pudo crear el respaldo de cierre:', error.message);
+    }
+    await fastify.close();
+    process.exit(0);
+  }
+
   iniciarBandeja({
     url: `http://localhost:${PORT}`,
     alCerrar: async () => {
       console.log('Cerrando servidor desde la bandeja del sistema...');
-      await fastify.close();
-      process.exit(0);
+      await cerrarServidor();
     },
   });
+
+  // Respaldo de ultimo momento si el proceso recibe una señal de cierre (Ctrl+C,
+  // taskkill sin /F, cierre de sesion o apagado de Windows) en vez de usar el
+  // icono de la bandeja. En Windows, cerrar la consola o apagar el equipo llega
+  // a Node como SIGHUP.
+  process.on('SIGINT', cerrarServidor);
+  process.on('SIGTERM', cerrarServidor);
+  process.on('SIGHUP', cerrarServidor);
 }
 
 start().catch((err) => {

@@ -18,6 +18,7 @@ taskkill /IM "E-turno.exe" /F >nul 2>&1
 if exist "%DESTINO%" rmdir /S /Q "%DESTINO%"
 del "%USERPROFILE%\Desktop\E-turno.lnk" >nul 2>&1
 del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\E-turno.lnk" >nul 2>&1
+del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\E-turno.lnk" >nul 2>&1
 
 echo Listo, E-turno fue desinstalado.
 pause

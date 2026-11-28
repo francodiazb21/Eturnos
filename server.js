@@ -354,6 +354,32 @@ fastify.put('/api/pacientes/:id', async (request, reply) => {
   return camaActualizada;
 });
 
+// Cambiar de cama: traslada al paciente activo (con sus notas) a otra cama existente y libre.
+fastify.post('/api/pacientes/:id/cambiar-cama', async (request, reply) => {
+  const id = Number(request.params.id);
+  const paciente = db.prepare('SELECT * FROM pacientes WHERE id = ?').get(id);
+  if (!paciente || paciente.estado !== 'activo') return reply.code(404).send({ error: 'Paciente no encontrado' });
+
+  const camaDestinoId = Number(request.body?.cama_id);
+  const camaDestino = db.prepare('SELECT * FROM camas WHERE id = ?').get(camaDestinoId);
+  if (!camaDestino) return reply.code(404).send({ error: 'Cama de destino no encontrada' });
+
+  const camaOrigen = getCamaPorPacienteId(id);
+  if (camaOrigen && camaOrigen.id === camaDestino.id) return getCamaPorId(camaDestino.id);
+  if (camaDestino.paciente_id) {
+    return reply.code(409).send({ error: `La cama ${camaDestino.nombre} ya esta ocupada.` });
+  }
+
+  db.transaction(() => {
+    if (camaOrigen) db.prepare('UPDATE camas SET paciente_id = NULL WHERE id = ?').run(camaOrigen.id);
+    db.prepare('UPDATE camas SET paciente_id = ? WHERE id = ?').run(id, camaDestino.id);
+    db.prepare('UPDATE pacientes SET cama = ? WHERE id = ?').run(camaDestino.nombre, id);
+  })();
+
+  if (camaOrigen) emitirCamaActualizada(camaOrigen.id);
+  return emitirCamaActualizada(camaDestino.id);
+});
+
 // Dar de alta: el paciente pasa al historial y la cama queda disponible y lista para otro ingreso.
 fastify.post('/api/pacientes/:id/alta', async (request, reply) => {
   const id = Number(request.params.id);

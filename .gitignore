@@ -6,3 +6,5 @@ data/*.db-wal
 data/backups/
 .claude/
 *.bak
+secreto.local.js
+*.rar

@@ -15,6 +15,39 @@
     azul: 'bg-blue-50 border-blue-300 text-blue-800',
   };
 
+  // Iconos SVG dibujados a mano: a diferencia de los emojis, se ven identicos
+  // en cualquier navegador/Windows sin depender de que tenga instalada una
+  // fuente de emojis actualizada (causa de que algunos iconos no aparecieran
+  // en ciertos equipos).
+  const ICONOS = {
+    lapiz: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    basura:
+      '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+    carpeta: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+    archivador:
+      '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
+    ventana:
+      '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+    casillaVacia: '<rect x="4" y="4" width="16" height="16" rx="3"/>',
+    casillaMarcada: '<rect x="4" y="4" width="16" height="16" rx="3"/><polyline points="7 12.5 10.5 16 17 8"/>',
+    impresora:
+      '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+    historial: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>',
+    engranaje:
+      '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    llave: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3"/><path d="M16 7l3 3"/><path d="M13 10l2 2"/>',
+    cama: '<path d="M2 20v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6"/><path d="M2 20h20"/><path d="M4 12V6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/><path d="M9 12h11"/>',
+    notas:
+      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    candado: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    volver: '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
+    cruz: '<rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="7" y1="12" x2="17" y2="12"/>',
+  };
+
+  function svg(nombre, claseAdicional = 'w-4 h-4') {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block align-middle ${claseAdicional}">${ICONOS[nombre]}</svg>`;
+  }
+
   const gridEl = document.getElementById('grid-pacientes');
   const mensajeVacioEl = document.getElementById('mensaje-vacio');
   const tplTarjeta = document.getElementById('tpl-tarjeta-paciente');
@@ -322,22 +355,23 @@
     llenarSelect(selectTens, tensList, filtroTens, 'TENS: todos');
   }
 
-  function camasFiltradas() {
+  function camaCoincideConFiltro(cama) {
     const busqueda = textoBusqueda.trim().toLowerCase();
     const hayFiltroActivo = Boolean(filtroMedico || filtroEnfermero || filtroTens || busqueda);
+    if (!cama.paciente) return !hayFiltroActivo;
+    const p = cama.paciente;
+    if (filtroMedico && p.medico_tratante !== filtroMedico) return false;
+    if (filtroEnfermero && p.enfermero_cargo !== filtroEnfermero) return false;
+    if (filtroTens && p.tens_cargo !== filtroTens) return false;
+    if (busqueda && !p.nombre.toLowerCase().includes(busqueda) && !cama.nombre.toLowerCase().includes(busqueda)) {
+      return false;
+    }
+    return true;
+  }
 
+  function camasFiltradas() {
     return [...camasPorId.values()]
-      .filter((cama) => {
-        if (!cama.paciente) return !hayFiltroActivo;
-        const p = cama.paciente;
-        if (filtroMedico && p.medico_tratante !== filtroMedico) return false;
-        if (filtroEnfermero && p.enfermero_cargo !== filtroEnfermero) return false;
-        if (filtroTens && p.tens_cargo !== filtroTens) return false;
-        if (busqueda && !p.nombre.toLowerCase().includes(busqueda) && !cama.nombre.toLowerCase().includes(busqueda)) {
-          return false;
-        }
-        return true;
-      })
+      .filter(camaCoincideConFiltro)
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
   }
 
@@ -369,7 +403,7 @@
     });
 
     el.querySelector('.btn-editar-nota').addEventListener('click', () => {
-      iniciarEdicionNota(el, nota);
+      iniciarEdicionNota(el, nota, paciente);
     });
 
     // Realizado + comentario: una nota marcada como realizada muestra un bloque
@@ -379,7 +413,7 @@
     const btnRealizado = el.querySelector('.btn-realizado-nota');
 
     bloqueComentario.classList.toggle('hidden', !nota.realizado);
-    btnRealizado.textContent = nota.realizado ? '✅' : '⬜';
+    btnRealizado.innerHTML = nota.realizado ? svg('casillaMarcada', 'w-3.5 h-3.5 text-emerald-600') : svg('casillaVacia', 'w-3.5 h-3.5');
     btnRealizado.title = nota.realizado ? 'Marcar como pendiente' : 'Marcar como realizado';
     if (nota.comentario) {
       textoComentarioEl.textContent = nota.comentario;
@@ -412,20 +446,36 @@
       btnCancelar.type = 'button';
       btnCancelar.textContent = 'Cancelar';
       btnCancelar.className = 'text-[11px] text-slate-500 px-1';
-      btnCancelar.addEventListener('click', () => renderAll());
+      btnCancelar.addEventListener('click', () => {
+        el.replaceWith(crearNotaDOM(nota, paciente));
+      });
 
       const btnGuardar = document.createElement('button');
       btnGuardar.type = 'button';
       btnGuardar.textContent = 'Guardar';
       btnGuardar.className = 'text-[11px] bg-blue-700 text-white font-semibold px-2 py-0.5 rounded';
       btnGuardar.addEventListener('click', async () => {
+        const comentarioAGuardar = textarea.value.trim();
+
+        // Saca el textarea ANTES de esperar la respuesta: si el servidor
+        // avisa por socket.io antes de que vuelva esta peticion, la tarjeta
+        // ya no debe verse como "en edicion", o esa actualizacion quedaria
+        // bloqueada y el cambio no se mostraria solo.
+        bloqueComentario.innerHTML = '';
+        const guardando = document.createElement('p');
+        guardando.className = 'text-[11px] text-slate-400 italic';
+        guardando.textContent = 'Guardando...';
+        bloqueComentario.appendChild(guardando);
+
         try {
           await peticion(`/api/notas/${nota.id}`, {
             method: 'PUT',
-            body: JSON.stringify({ comentario: textarea.value.trim() }),
+            body: JSON.stringify({ comentario: comentarioAGuardar }),
           });
         } catch (error) {
           alert(error.message);
+          bloqueComentario.innerHTML = '';
+          bloqueComentario.append(textarea, botones);
         }
       });
 
@@ -460,7 +510,7 @@
     return el;
   }
 
-  function iniciarEdicionNota(elNota, nota) {
+  function iniciarEdicionNota(elNota, nota, paciente) {
     elNota.innerHTML = '';
     const { titulo, cuerpo } = partirNota(nota.texto);
 
@@ -491,23 +541,38 @@
     btnCancelar.type = 'button';
     btnCancelar.textContent = 'Cancelar';
     btnCancelar.className = 'text-xs text-slate-500 px-2 py-1';
-    btnCancelar.addEventListener('click', () => renderAll());
+    btnCancelar.addEventListener('click', () => {
+      elNota.replaceWith(crearNotaDOM(nota, paciente));
+    });
 
     const btnGuardar = document.createElement('button');
     btnGuardar.type = 'button';
     btnGuardar.textContent = 'Guardar';
     btnGuardar.className = 'text-xs bg-blue-700 text-white font-semibold px-3 py-1 rounded-lg';
     btnGuardar.addEventListener('click', async () => {
+      const textoAGuardar = combinarNota(inputTitulo.value, textarea.value.trim());
+      const categoriaAGuardar = Number(selectCategoria.value) || null;
+
+      // Saca el textarea de edicion ANTES de esperar la respuesta: si el
+      // servidor avisa por socket.io antes de que vuelva esta peticion, la
+      // tarjeta ya no debe verse como "en edicion", o la confirmacion del
+      // guardado quedaria bloqueada y el cambio no se mostraria solo.
+      elNota.innerHTML = '';
+      const guardando = document.createElement('p');
+      guardando.className = 'text-xs text-slate-400 italic p-2';
+      guardando.textContent = 'Guardando...';
+      elNota.appendChild(guardando);
+
       try {
         await peticion(`/api/notas/${nota.id}`, {
           method: 'PUT',
-          body: JSON.stringify({
-            texto: combinarNota(inputTitulo.value, textarea.value.trim()),
-            categoria_id: Number(selectCategoria.value) || null,
-          }),
+          body: JSON.stringify({ texto: textoAGuardar, categoria_id: categoriaAGuardar }),
         });
       } catch (error) {
         alert(error.message);
+        elNota.innerHTML = '';
+        elNota.append(inputTitulo, textarea, selectCategoria, botones);
+        textarea.focus();
       }
     });
 
@@ -544,15 +609,23 @@
       input.setAttribute('list', datalistId);
       input.className = 'w-full text-center text-xs font-semibold border border-blue-300 rounded px-1 py-0.5 bg-white';
 
+      const revertir = () => {
+        input.replaceWith(spanEl);
+        datalist.remove();
+      };
+
       let guardado = false;
       const guardar = async () => {
         if (guardado) return;
         guardado = true;
         const nuevoValor = input.value.trim();
-        if (nuevoValor === valorActual) {
-          renderAll();
-          return;
-        }
+
+        // Vuelve a mostrar el campo normal de inmediato, antes de esperar la
+        // respuesta: si el servidor avisa por socket.io antes de que vuelva
+        // esta peticion, la tarjeta ya no debe verse como "en edicion".
+        revertir();
+        if (nuevoValor === valorActual) return;
+
         try {
           await peticion(`/api/pacientes/${paciente.id}`, {
             method: 'PUT',
@@ -560,7 +633,6 @@
           });
         } catch (error) {
           alert(error.message);
-          renderAll();
         }
       };
 
@@ -569,7 +641,7 @@
         if (evento.key === 'Enter') input.blur();
         if (evento.key === 'Escape') {
           guardado = true;
-          renderAll();
+          revertir();
         }
       });
 
@@ -607,6 +679,7 @@
     });
 
     el.querySelector('.btn-editar').addEventListener('click', () => abrirModalEditar(paciente));
+    el.querySelector('.btn-cambiar-cama').addEventListener('click', () => abrirModalCambiarCama(paciente));
 
     el.querySelector('.btn-flotar-tarjeta').addEventListener('click', () => {
       abrirVentanaFlotante(
@@ -624,7 +697,7 @@
 
     const archivadasCount = (paciente.notas || []).filter((n) => n.archivada).length;
     const btnArchivo = el.querySelector('.btn-archivo-tarjeta');
-    btnArchivo.textContent = archivadasCount > 0 ? `📂 ${archivadasCount}` : '📂';
+    btnArchivo.innerHTML = archivadasCount > 0 ? `${svg('carpeta')} <span>${archivadasCount}</span>` : svg('carpeta');
     btnArchivo.addEventListener('click', () => abrirArchivoNotas(paciente));
 
     el.querySelector('.btn-alta').addEventListener('click', async () => {
@@ -717,20 +790,32 @@
         inputTextoNota.focus();
         return;
       }
+      const tituloAGuardar = inputTituloNota.value;
+      const categoriaAGuardar = selectCategoriaNota.value;
+
+      // Limpia y oculta el formulario ANTES de esperar la respuesta: el
+      // servidor puede avisar por socket.io antes de que vuelva esta
+      // peticion, y mientras el formulario siga visible con texto la tarjeta
+      // se trata como "con cambios sin guardar" y no se actualiza sola.
+      inputTituloNota.value = '';
+      inputTextoNota.value = '';
+      formNota.classList.add('hidden');
+      btnMostrarForm.classList.remove('hidden');
+
       try {
         await peticion(`/api/pacientes/${paciente.id}/notas`, {
           method: 'POST',
           body: JSON.stringify({
-            texto: combinarNota(inputTituloNota.value, cuerpo),
-            categoria_id: Number(selectCategoriaNota.value) || null,
+            texto: combinarNota(tituloAGuardar, cuerpo),
+            categoria_id: Number(categoriaAGuardar) || null,
           }),
         });
-        inputTituloNota.value = '';
-        inputTextoNota.value = '';
-        formNota.classList.add('hidden');
-        btnMostrarForm.classList.remove('hidden');
       } catch (error) {
         alert(error.message);
+        inputTituloNota.value = tituloAGuardar;
+        inputTextoNota.value = cuerpo;
+        formNota.classList.remove('hidden');
+        btnMostrarForm.classList.add('hidden');
       }
     });
 
@@ -749,16 +834,95 @@
     contadorSeleccionEl.textContent = seleccionados.size;
   }
 
+  function claveDeCama(cama) {
+    return cama.paciente ? `p-${cama.paciente.id}` : `c-${cama.id}`;
+  }
+
+  // Evita destruir una tarjeta que el usuario esta editando (nota nueva sin
+  // guardar, nota/comentario en edicion, o un campo del pie en edicion inline)
+  // cuando llega una actualizacion de OTRA cama y se vuelve a dibujar todo.
+  function tarjetaTieneCambiosSinGuardar(nodo) {
+    const formNota = nodo.querySelector('.form-nueva-nota');
+    if (formNota && !formNota.classList.contains('hidden')) {
+      const texto = nodo.querySelector('.input-texto-nota')?.value.trim();
+      const titulo = nodo.querySelector('.input-titulo-nota')?.value.trim();
+      if (texto || titulo) return true;
+    }
+    if (nodo.querySelector('.post-it textarea')) return true;
+    if (nodo.querySelector('.bloque-comentario textarea')) return true;
+    if (nodo.querySelector('input[list^="dl-"]')) return true;
+    return false;
+  }
+
   function renderAll() {
     actualizarOpcionesFiltro();
     const lista = camasFiltradas();
+    const clavesDeseadas = new Set(lista.map(claveDeCama));
 
-    gridEl.innerHTML = '';
-    for (const cama of lista) {
-      gridEl.appendChild(cama.paciente ? crearTarjetaDOM(cama.paciente) : crearTarjetaCamaVacia(cama));
+    // Saca del tablero las tarjetas que ya no corresponden al filtro actual
+    // (y que no tienen algo sin guardar que proteger).
+    for (const nodo of [...gridEl.children]) {
+      if (!clavesDeseadas.has(nodo.dataset.clave) && !tarjetaTieneCambiosSinGuardar(nodo)) {
+        nodo.remove();
+      }
     }
+
+    for (const cama of lista) {
+      const clave = claveDeCama(cama);
+      const existente = gridEl.querySelector(`[data-clave="${clave}"]`);
+      let nodo;
+      if (existente && tarjetaTieneCambiosSinGuardar(existente)) {
+        nodo = existente;
+      } else {
+        nodo = cama.paciente ? crearTarjetaDOM(cama.paciente) : crearTarjetaCamaVacia(cama);
+        nodo.dataset.clave = clave;
+        if (existente) existente.replaceWith(nodo);
+      }
+      gridEl.appendChild(nodo);
+    }
+
     mensajeVacioEl.classList.toggle('hidden', lista.length > 0);
     actualizarContadorSeleccion();
+  }
+
+  // Actualiza SOLO la tarjeta de la cama que cambio, sin tocar el resto del
+  // tablero. Evita que escribir una nota en una cama se vea interrumpido (o
+  // el scroll salte) por una actualizacion de otra cama distinta.
+  function actualizarUnaCama(cama) {
+    const clave = claveDeCama(cama);
+    const existente = gridEl.querySelector(`[data-clave="${clave}"]`);
+    const coincide = camaCoincideConFiltro(cama);
+
+    if (!existente) {
+      // No estaba en el tablero (recien aparece o el filtro la ocultaba): un
+      // renderAll la ubica en su posicion correcta.
+      if (coincide) renderAll();
+      return;
+    }
+
+    if (!coincide) {
+      if (!tarjetaTieneCambiosSinGuardar(existente)) {
+        existente.remove();
+        mensajeVacioEl.classList.toggle('hidden', gridEl.children.length > 0);
+      }
+      return;
+    }
+
+    if (tarjetaTieneCambiosSinGuardar(existente)) return;
+
+    const nodo = cama.paciente ? crearTarjetaDOM(cama.paciente) : crearTarjetaCamaVacia(cama);
+    nodo.dataset.clave = clave;
+    existente.replaceWith(nodo);
+  }
+
+  // Recalcula "dias hospitalizado" sin reconstruir ninguna tarjeta (se usa en
+  // el refresco periodico, para no interrumpir nada que se este escribiendo).
+  function actualizarDiasHospitalizados() {
+    for (const cama of camasPorId.values()) {
+      if (!cama.paciente) continue;
+      const nodo = gridEl.querySelector(`[data-clave="${claveDeCama(cama)}"] .dato-dias`);
+      if (nodo) nodo.textContent = diasHospitalizado(cama.paciente.fecha_ingreso);
+    }
   }
 
   // ---------- Modal paciente (ingresar / editar) ----------
@@ -845,6 +1009,61 @@
     if (evento.target === modalEl) cerrarModal();
   });
 
+  // ---------- Cambiar de cama ----------
+
+  const modalCambiarCamaEl = document.getElementById('modal-cambiar-cama');
+  const formCambiarCamaEl = document.getElementById('form-cambiar-cama');
+  const selectCamaDestinoEl = document.getElementById('f-cama-destino');
+  let pacienteACambiar = null;
+
+  function abrirModalCambiarCama(paciente) {
+    pacienteACambiar = paciente;
+    document.getElementById('cambiar-cama-titulo').textContent = `Cambiar de cama - ${paciente.nombre} (cama ${paciente.cama})`;
+
+    selectCamaDestinoEl.innerHTML = '';
+    const disponibles = [...camasPorId.values()]
+      .filter((cama) => !cama.paciente)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
+    for (const cama of disponibles) {
+      const opt = document.createElement('option');
+      opt.value = cama.id;
+      opt.textContent = `Cama ${cama.nombre}`;
+      selectCamaDestinoEl.appendChild(opt);
+    }
+
+    const hayDisponibles = disponibles.length > 0;
+    selectCamaDestinoEl.disabled = !hayDisponibles;
+    document.getElementById('btn-confirmar-cambiar-cama').disabled = !hayDisponibles;
+    document.getElementById('cambiar-cama-sin-disponibles').classList.toggle('hidden', hayDisponibles);
+    modalCambiarCamaEl.classList.remove('hidden');
+  }
+
+  function cerrarModalCambiarCama() {
+    modalCambiarCamaEl.classList.add('hidden');
+    pacienteACambiar = null;
+  }
+
+  formCambiarCamaEl.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    if (!pacienteACambiar || !selectCamaDestinoEl.value) return;
+    const destino = selectCamaDestinoEl.options[selectCamaDestinoEl.selectedIndex].textContent;
+    if (!confirm(`¿Trasladar a ${pacienteACambiar.nombre} de la cama ${pacienteACambiar.cama} a la ${destino.toLowerCase()}? Sus notas se trasladan con el paciente.`)) return;
+    try {
+      await peticion(`/api/pacientes/${pacienteACambiar.id}/cambiar-cama`, {
+        method: 'POST',
+        body: JSON.stringify({ cama_id: Number(selectCamaDestinoEl.value) }),
+      });
+      cerrarModalCambiarCama();
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+
+  document.getElementById('btn-cancelar-cambiar-cama').addEventListener('click', cerrarModalCambiarCama);
+  modalCambiarCamaEl.addEventListener('click', (evento) => {
+    if (evento.target === modalCambiarCamaEl) cerrarModalCambiarCama();
+  });
+
   // ---------- Historial de altas ----------
 
   let historialCache = [];
@@ -876,7 +1095,7 @@
     if (nota.realizado) {
       const badge = document.createElement('span');
       badge.className = 'inline-block text-[10px] font-semibold mt-1';
-      badge.textContent = '✅ Realizado';
+      badge.innerHTML = `${svg('casillaMarcada', 'w-3 h-3 text-emerald-600')} Realizado`;
       div.append(badge);
     }
     if (nota.comentario) {
@@ -954,7 +1173,7 @@
   // ---------- Notas archivadas de una cama ----------
 
   function abrirArchivoNotas(paciente) {
-    archivoNotasTituloEl.textContent = `📂 Notas archivadas — Cama ${paciente.cama} · ${paciente.nombre}`;
+    archivoNotasTituloEl.innerHTML = `${svg('carpeta', 'w-5 h-5')} Notas archivadas — Cama ${escapeHTML(paciente.cama)} · ${escapeHTML(paciente.nombre)}`;
     const archivadas = (paciente.notas || [])
       .filter((n) => n.archivada)
       .sort((a, b) => (b.fecha_archivado || '').localeCompare(a.fecha_archivado || ''));
@@ -1235,18 +1454,22 @@
       seleccionados.delete(anterior.paciente.id);
     }
     camasPorId.set(cama.id, cama);
-    renderAll();
+    actualizarUnaCama(cama);
     if (!modalConfiguracionEl.classList.contains('hidden')) renderCamasConfig();
   });
 
   socket.on('cama:eliminada', ({ id }) => {
     camasPorId.delete(id);
-    renderAll();
+    const nodo = gridEl.querySelector(`[data-clave="c-${id}"]`);
+    if (nodo && !tarjetaTieneCambiosSinGuardar(nodo)) {
+      nodo.remove();
+      mensajeVacioEl.classList.toggle('hidden', gridEl.children.length > 0);
+    }
     if (!modalConfiguracionEl.classList.contains('hidden')) renderCamasConfig();
   });
 
-  // Recalcula "dias hospitalizado" cada minuto sin esperar un evento.
-  setInterval(renderAll, 60000);
+  // Recalcula "dias hospitalizado" cada minuto sin reconstruir tarjetas.
+  setInterval(actualizarDiasHospitalizados, 60000);
 
   verificarLicencia().then(async (estado) => {
     if (!estado || !estado.vencida) {

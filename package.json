@@ -7,7 +7,9 @@
     "start": "node server.js",
     "build:css": "tailwindcss -i ./src/input.css -o ./public/styles.css --minify",
     "watch:css": "tailwindcss -i ./src/input.css -o ./public/styles.css --watch",
-    "build:exe": "pkg server.js --targets node24-win-x64 --output dist/E-turno/E-turno.exe"
+    "build:exe": "pkg server.js --targets node24-win-x64 --output dist/app/E-turno.exe",
+    "build:iconos": "node scripts/generar-icono.js",
+    "release": "npm run build:css && npm run build:exe && node scripts/empaquetar-release.js"
   },
   "pkg": {
     "assets": [

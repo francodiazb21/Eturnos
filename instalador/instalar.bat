@@ -11,6 +11,10 @@ echo  %DESTINO%
 echo ========================================
 echo.
 
+rem Si E-turno ya esta instalado y abierto (actualizacion), se cierra para poder reemplazar el .exe.
+rem Los datos (carpeta data) no vienen en el paquete, asi que se conservan.
+taskkill /IM "E-turno.exe" /F >nul 2>&1
+
 if not exist "%DESTINO%" mkdir "%DESTINO%"
 
 echo Copiando archivos...
